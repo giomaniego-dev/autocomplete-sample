@@ -1,5 +1,7 @@
 "use client";
 
+import { AddressAutocompleteInput } from "@/components/AddressAutocompleteInput";
+import type { ParsedAddress } from "@/lib/places";
 import { useState } from "react";
 
 type AddressForm = {
@@ -27,9 +29,18 @@ export default function Page() {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
     };
 
+  const handlePlaceSelect = (address: ParsedAddress) => {
+    setForm((prev) => ({
+      ...prev,
+      line1: address.line1,
+      city: address.city,
+      state: address.state,
+      zip: address.zip,
+    }));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Logging is fine for the take-home; no real submission needed.
     console.log("Submitted address:", form);
   };
 
@@ -37,16 +48,12 @@ export default function Page() {
     <main className="mx-auto max-w-md p-6">
       <h1 className="mb-6 text-2xl font-semibold">Shipping address</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/*
-          TODO: Replace the manual `line1` input below with an autocomplete-enabled
-          input that calls Google Places API and populates city/state/zip on selection.
-          See README.md for full requirements.
-        */}
-        <Field
-          label="Street address"
+        <AddressAutocompleteInput
           id="line1"
+          label="Street address"
           value={form.line1}
-          onChange={handleChange("line1")}
+          onChange={(line1) => setForm((prev) => ({ ...prev, line1 }))}
+          onPlaceSelect={handlePlaceSelect}
         />
         <Field
           label="Apt, suite, etc. (optional)"
@@ -107,7 +114,7 @@ function Field({
         type="text"
         value={value}
         onChange={onChange}
-        className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-green-800 focus:ring-1 focus:ring-green-800"
+        className="w-full rounded-md border border-gray-300 px-3 py-2 text-base outline-none focus:border-green-800 focus:ring-1 focus:ring-green-800"
       />
     </div>
   );
