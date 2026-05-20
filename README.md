@@ -105,6 +105,19 @@ lib/
 ## Notes (fill this in when you submit)
 
 - **Design decisions:**
+  - **Client-side Google Places** via `@googlemaps/js-api-loader` (`setOptions` + `importLibrary("places")`). Fits the 1–2 hour budget, matches `NEXT_PUBLIC_GOOGLE_PLACES_API_KEY` in `.env.example`, and is the standard checkout pattern. The API key is referrer-restricted in GCP rather than proxied through a Next.js route.
+  - **Address parsing is pure** in `lib/places.ts` so Vitest can cover happy path and missing `postal_code` without mocking the Maps SDK.
+  - **US-only** via `componentRestrictions: { country: "us" }` on Autocomplete. Parser types stay country-agnostic for future international support.
+  - **PO Boxes / manual entry:** Street field stays a normal controlled input; autocomplete is optional. Hint text explains manual entry. City/state/ZIP are never locked after a selection.
+  - **Edge UX:** Loading and error messages on the street field; form remains usable if the script or API fails. Inputs use `text-base` for mobile (avoids iOS zoom on focus).
+
 - **What I skipped and why:**
-- **Actual time spent:**
+  - Server-side API proxy (security vs. time).
+  - Form validation (Zod is in deps but not required for the demo).
+  - International addresses, custom debounced REST autocomplete, and deep a11y beyond labels/`aria-*` on the street field.
+
+- **Actual time spent:** ~1.5 hours (implementation + tests + README).
+
 - **Questions or things you'd want to discuss in a review:**
+  - Migrating from legacy `Autocomplete` to Place Autocomplete Element when Google fully deprecates the widget.
+  - Whether checkout should re-validate city/state/ZIP against the selected `place_id` server-side before fulfillment.
