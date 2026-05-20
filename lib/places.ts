@@ -23,6 +23,13 @@ export type AddressComponent = {
   types: string[];
 };
 
+function findComponent(
+  components: AddressComponent[],
+  type: string,
+): AddressComponent | undefined {
+  return components.find((c) => c.types.includes(type));
+}
+
 /**
  * Convert Google Places `address_components` into the form's structured shape.
  *
@@ -35,6 +42,22 @@ export type AddressComponent = {
 export function parseAddressComponents(
   components: AddressComponent[],
 ): ParsedAddress {
-  // TODO: implement
-  throw new Error("Not implemented");
+  const streetNumber =
+    findComponent(components, "street_number")?.long_name ?? "";
+  const route = findComponent(components, "route")?.long_name ?? "";
+  const line1 = [streetNumber, route].filter(Boolean).join(" ").trim();
+
+  const city =
+    findComponent(components, "locality")?.long_name ??
+    findComponent(components, "postal_town")?.long_name ??
+    findComponent(components, "sublocality")?.long_name ??
+    "";
+
+  const state =
+    findComponent(components, "administrative_area_level_1")?.short_name ??
+    "";
+
+  const zip = findComponent(components, "postal_code")?.long_name ?? "";
+
+  return { line1, city, state, zip };
 }
